@@ -1,3 +1,4 @@
+import api from "../services/api.js";
 import { useEffect, useState } from "react";
 import { getCurrentUser } from "../services/userService";
 import { getMyChatHistory, deleteMyChatHistory } from "../services/chatService";
@@ -69,27 +70,15 @@ function MyProfile() {
     fetchChats();
   }, []);
 
-  const fetchStats = async () => {
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/chat/mine/stats",
-        {
-          credentials: "include",
-        },
-      );
+ const fetchStats = async () => {
+  try {
+    const response = await api.get("/chat/mine/stats");
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load chat statistics.");
-      }
-
-      setStats(data.data);
-    } catch (error) {
-      console.error("Failed to load chat statistics:", error);
-    }
-  };
-
+    setStats(response.data.data);
+  } catch (error) {
+    console.error("Failed to load chat statistics:", error);
+  }
+};
   if (loading) {
     return <p className="text-gray-500">Loading profile...</p>;
   }

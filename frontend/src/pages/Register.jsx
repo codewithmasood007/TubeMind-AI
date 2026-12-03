@@ -1,4 +1,4 @@
-import { useState } from "react";
+import api from "../services/api.js";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -17,34 +17,19 @@ function Register() {
     setLoading(true);
     setError("");
 
-    const response = await fetch(
-      "http://localhost:5000/api/auth/google",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          idToken: credentialResponse.credential,
-        }),
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Google registration failed.");
-    }
+    await api.post("/auth/google", {
+      idToken: credentialResponse.credential,
+    });
 
     navigate("/dashboard", { replace: true });
   } catch (err) {
-    setError(err.message || "Google registration failed.");
+    setError(
+      err.response?.data?.message || "Google registration failed."
+    );
   } finally {
     setLoading(false);
   }
 };
-
   const validateForm = () => {
     if (!username.trim() || !email.trim() || !password.trim()) {
       setError("All fields are required.");
@@ -65,43 +50,32 @@ function Register() {
     return true;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!validateForm()) return;
+  if (!validateForm()) return;
 
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    setLoading(true);
+    setError("");
 
-      const response = await fetch("http://localhost:5000/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          username,
-          email,
-          password,
-        }),
-      });
+    const response = await api.post("/auth/register", {
+      username,
+      email,
+      password,
+    });
 
-      const data = await response.json();
+    console.log("Registration successful:", response.data);
 
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed.");
-      }
-
-      console.log("Registration successful:", data);
-
-      setSuccess("Account created successfully! Welcome to Framewise.");
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setSuccess("Account created successfully! Welcome to TubeMind AI.");
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Registration failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-white">

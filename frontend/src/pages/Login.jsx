@@ -1,5 +1,6 @@
+import api from "../services/api.js";
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
@@ -11,91 +12,56 @@ const Login = () => {
 
 
    const handleGoogleSuccess = async (credentialResponse) => {
-        try {
-          setLoading(true);
-          setError("");
-
-          const response = await fetch(
-            "http://localhost:5000/api/auth/google",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-              body: JSON.stringify({
-                idToken: credentialResponse.credential,
-              }),
-            },
-          );
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.message || "Google login failed.");
-          }
-
-          navigate("/dashboard", { replace: true });
-        } catch (err) {
-          setError(err.message || "Google login failed.");
-        } finally {
-          setLoading(false);
-        }
-      };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  try {
+    setLoading(true);
     setError("");
 
-    if (!email || !password) {
-      setError("Please fill in all fields.");
-      return;
-    }
+    const response = await api.post("/auth/google", {
+      idToken: credentialResponse.credential,
+    });
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    navigate("/dashboard", { replace: true });
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Google login failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
-    try {
-      setLoading(true);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
 
-      const response = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
+  if (!email || !password) {
+    setError("Please fill in all fields.");
+    return;
+  }
 
-      const data = await response.json();
+  if (!/\S+@\S+\.\S+/.test(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
 
-      if (!response.ok) {
-        throw new Error(data.message || "Login failed.");
-      }
+  try {
+    setLoading(true);
 
-      navigate("/dashboard", { replace: true });
+    await api.post("/auth/login", {
+      email,
+      password,
+    });
 
-      // ****
+    navigate("/dashboard", { replace: true });
 
-      const profileResponse = await fetch(
-        "http://localhost:5000/api/users/profile",
-        {
-          method: "GET",
-          credentials: "include",
-        },
-      );
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Login failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="min-h-screen flex bg-white">
       {/* LEFT PANEL */}

@@ -15,9 +15,13 @@ const app = express();
 const PORT = env.port;
 
 
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173",
+      "https://tube-mind-ai-five.vercel.app",
+    ],
     credentials: true,
   })
 );

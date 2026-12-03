@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCurrentUser } from "../../services/userService";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { logoutUser } from "../../services/authService.js";
+import { logoutUser } from "../../services/AuthService.js";
 function DashboardLayout() {
   const [user, setUser] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
